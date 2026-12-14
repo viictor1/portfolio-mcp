@@ -1,6 +1,6 @@
 # portfolio-mcp
 
-An [MCP](https://modelcontextprotocol.io) server that lets Claude read your B3 stock portfolio and calculate how it's doing, using real-time quotes from [brapi.dev](https://brapi.dev).
+An [MCP](https://modelcontextprotocol.io) server that lets Claude read your B3 stock portfolio and calculate how it's doing, using current quotes from [brapi.dev](https://brapi.dev).
 
 Ask Claude things like *"how's my portfolio doing?"* and it answers with your invested amount, current value, profit, return and allocation per position.
 
@@ -54,6 +54,7 @@ claude mcp add portfolio \
 ```
 
 The token is stored only in Claude Code's MCP config and passed to the server as an environment variable. It is never written to the repo.
+Without a token the server still starts, and `ping`, `get_portfolio` and the `portfolio://holdings` resource keep working. Only the quote tools (`get_quote` and `portfolio_summary`) return an error.
 
 Check that it's connected with `/mcp` inside Claude Code.
 
@@ -73,3 +74,15 @@ Other things to try:
 - *"what's the price of PETR4?"*
 - *"which position is weighing my portfolio down?"*
 - *"what's my allocation per stock?"*
+
+## Resources
+
+| URI | What it does |
+|---|---|
+| `portfolio://holdings` | Your holdings as JSON. Attach it in Claude Code with `@portfolio:portfolio://holdings`. |
+
+## Prompts
+
+| Prompt | What it does |
+|---|---|
+| `review_portfolio` | Reviews P&L and allocation, points out the largest and worst positions and suggests rebalancing. Run it with `/mcp__portfolio__review_portfolio`. |
