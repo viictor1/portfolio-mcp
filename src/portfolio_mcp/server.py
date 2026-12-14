@@ -9,7 +9,7 @@ mcp = MCPServer("portfolio")
 
 PORTFOLIO_FILE = Path(__file__).resolve().parent / "portfolio.json"
 EXAMPLE_FILE = Path(__file__).resolve().parent / "portfolio.example.json"
-BRAPI_TOKEN = os.environ["BRAPI_TOKEN"]
+BRAPI_TOKEN = os.environ.get("BRAPI_TOKEN")
 BRAPI_URL = "https://brapi.dev/api/v2/stocks/quote"
 
 
@@ -38,10 +38,14 @@ def get_quote(ticker: str) -> dict:
     
 
 def fetch_quote(ticker: str) -> dict:
+    if not BRAPI_TOKEN:
+        raise RuntimeError("BRAPI_TOKEN is not set. Get a free token at brapi.dev")
+
     response = httpx.get(
                             BRAPI_URL,
                             params={"symbols": ticker},
                             headers={"Authorization": f"Bearer {BRAPI_TOKEN}"},
+                            timeout=10
                         )
     response.raise_for_status()
     data = response.json()
@@ -97,5 +101,22 @@ def portfolio_summary() -> dict:
         "total_profit": round(total_profit, 2),
         "total_return_percent": round(total_profit / total_invested * 100, 2) if total_invested else 0,
     }
+
+@mcp.resource("portfolio://holdings")
+def holdings() -> str:
+    """Current portfolio holdings as JSON."""
+    return json.dumps(load_holdings(), indent=2, ensure_ascii=False)
+
+@mcp.prompt()
+def review_portfolio() -> str:
+    """Review the portfolio against current prices."""
+    return (
+        "Use the portfolio_summary tool to get the P&L and allocation. "
+        "Point out the holdings with the largest weight and the ones that fell the most. "
+        "Then suggest whether anything needs rebalancing."
+        "Note that the returns do not include dividends."
+    )
+
+
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run()   

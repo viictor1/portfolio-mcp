@@ -8,6 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+.env
 
 # Personal holdings (see portfolio.example.json)
 src/portfolio_mcp/portfolio.json
