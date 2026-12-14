@@ -12,3 +12,6 @@ wheels/
 
 # Personal holdings (see portfolio.example.json)
 src/portfolio_mcp/portfolio.json
+*.bak
+imports/*
+!imports/.gitkeep
